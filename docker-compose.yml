@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:15-alpine 
+    container_name: product_db
+    restart: always
+    environment:
+      POSTGRES_USER: nikita        
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: product_db        
+    ports:
+      - "5433:5432" # Стандартный порт PostgreSQL
+    volumes:
+      - pgdata:/var/lib/postgresql/data # Правильный путь для сохранения данных Postgres
+    networks:         
+      - custom_net    
+
+  library:
+    build: .
+    image: necrofus/product
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    networks:         
+      - custom_net
+volumes:
+  pgdata: # Переименовали esdata1 во что-то более понятное
+    driver: local
+networks:             
+  custom_net:         
+    driver: bridge    
